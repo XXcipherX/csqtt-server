@@ -654,7 +654,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1368,9 +1368,9 @@ checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
 
 [[package]]
 name = "rcgen"
-version = "0.14.10"
+version = "0.14.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8774e05a7d0de114588e6a28fe7e71694b82614ed569d86d8b389dfbc98b8ad8"
+checksum = "83cc7c8e8367375810f3aaec74e67c1eeecbd2a32efabeaaa7fd210dc61f0ceb"
 dependencies = [
  "aws-lc-rs",
  "pem",
@@ -1829,9 +1829,9 @@ dependencies = [
 
 [[package]]
 name = "tun"
-version = "0.8.15"
+version = "0.8.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e80aed14c26d59a0463b3d1cd23a3d7ba31fb23103b040267463d649786cf145"
+checksum = "dd3085b1f046f8c9166bcd62c41b30a5415383a2b5b0b0a342709f5000fb5865"
 dependencies = [
  "bytes",
  "cfg-if",
@@ -1841,7 +1841,7 @@ dependencies = [
  "nix",
  "serde_json",
  "thiserror",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
  "wintun-bindings",
 ]
 
@@ -2089,16 +2089,16 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 
 [[package]]
 name = "wintun-bindings"
-version = "0.7.40"
+version = "0.7.41"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e4316764300a7eb4aecf4770c81ae629ff1161b54905d48721a6832fd296ce5f"
+checksum = "c85429f32cb9bc9b769d3f539abc79791d29a330765cf51d85bcddf450058df8"
 dependencies = [
  "blocking",
  "futures",
  "libloading",
  "log",
  "thiserror",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
