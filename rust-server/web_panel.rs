@@ -1451,7 +1451,7 @@ where
     S: Send + Clone + 'static,
 {
     type Stream = DualProtocolStream;
-    type Service = S;
+    type Service = axum_server::tls::TlsService<S>;
     type Future = std::pin::Pin<
         Box<
             dyn std::future::Future<Output = std::io::Result<(Self::Stream, Self::Service)>> + Send,
