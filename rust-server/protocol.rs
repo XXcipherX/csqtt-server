@@ -1522,9 +1522,9 @@ impl StreamInventory {
     }
 
     fn fill_missing(&self, out: &mut Vec<u16>) {
-        let desired = usize::from(self.desired_count).min(MAX_STREAM_WORKERS);
-        for worker in 1..=desired {
-            if !self.present[worker] {
+        let desired = usize::from(self.desired_count);
+        for (worker, &present) in self.present.iter().enumerate().skip(1).take(desired) {
+            if !present {
                 out.push(worker as u16);
             }
         }
