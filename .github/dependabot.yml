@@ -51,3 +51,56 @@ updates:
           - minor
           - patch
 
+  # Version updates for the 2.5.0 branch.
+  - package-ecosystem: docker
+    target-branch: "2.5.0"
+    directory: "/"
+    schedule:
+      interval: daily
+      time: "04:10"
+      timezone: Europe/Moscow
+    open-pull-requests-limit: 20
+    groups:
+      docker-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    target-branch: "2.5.0"
+    directory: "/"
+    schedule:
+      interval: daily
+      time: "04:20"
+      timezone: Europe/Moscow
+    open-pull-requests-limit: 20
+    groups:
+      actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: dtolnay/rust-toolchain
+
+  - package-ecosystem: cargo
+    target-branch: "2.5.0"
+    directory: "/rust-server"
+    allow:
+      - dependency-type: all
+    schedule:
+      interval: weekly
+      day: monday
+      time: "04:30"
+      timezone: Europe/Moscow
+    open-pull-requests-limit: 20
+    groups:
+      cargo-server-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
