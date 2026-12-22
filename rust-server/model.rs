@@ -1,7 +1,7 @@
 use anyhow::{Context, Result, bail};
 use base64::Engine;
 use hkdf::Hkdf;
-use rand::{RngCore, rngs::OsRng};
+use rand::{TryRngCore, rngs::OsRng};
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -100,9 +100,8 @@ pub struct LocalProxyProfile {
 
 impl LocalProxyProfile {
     pub fn new_id() -> String {
-        use rand::RngCore;
         let mut bytes = [0u8; 6];
-        rand::rngs::OsRng.fill_bytes(&mut bytes);
+        fill_random_bytes(&mut bytes);
         base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes)
     }
 }
@@ -589,11 +588,17 @@ pub fn refresh_cached_now() -> u64 {
     ts
 }
 
+pub(crate) fn fill_random_bytes(bytes: &mut [u8]) {
+    OsRng
+        .try_fill_bytes(bytes)
+        .expect("system random source unavailable");
+}
+
 pub fn random_password() -> String {
     let mut out = String::with_capacity(PASSWORD_LEN);
     let mut byte = [0u8; 1];
     while out.len() < PASSWORD_LEN {
-        OsRng.fill_bytes(&mut byte);
+        fill_random_bytes(&mut byte);
         let value = usize::from(byte[0]);
         if value < 256 - 256 % PASS_CHARS.len() {
             out.push(PASS_CHARS[value % PASS_CHARS.len()] as char);
@@ -615,13 +620,13 @@ pub fn secret_tag(secret: &str) -> String {
 
 pub fn random_token(size: usize) -> String {
     let mut data = vec![0u8; size];
-    OsRng.fill_bytes(&mut data);
+    fill_random_bytes(&mut data);
     base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(data)
 }
 
 pub fn random_uuid_v4() -> String {
     let mut bytes = [0u8; 16];
-    OsRng.fill_bytes(&mut bytes);
+    fill_random_bytes(&mut bytes);
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
     format!(
@@ -656,7 +661,7 @@ where
         .collect();
     for _ in 0..1000 {
         let mut b = [0u8; 2];
-        OsRng.fill_bytes(&mut b);
+        fill_random_bytes(&mut b);
         let num = 100 + (u16::from_le_bytes(b) % 900);
         let candidate = format!("Клиент{num}");
         if !set.contains(&candidate.to_lowercase()) {
@@ -664,7 +669,7 @@ where
         }
     }
     let mut b = [0u8; 4];
-    OsRng.fill_bytes(&mut b);
+    fill_random_bytes(&mut b);
     let num = 1000 + (u32::from_le_bytes(b) % 900000);
     format!("Клиент{num}")
 }
