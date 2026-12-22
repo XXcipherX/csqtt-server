@@ -369,8 +369,7 @@ pub fn encrypt_csqtt_link(payload: &str) -> String {
         let result = mac.finalize().into_bytes();
         iv.copy_from_slice(&result[..12]);
     } else {
-        use rand::RngCore;
-        rand::rngs::OsRng.fill_bytes(&mut iv);
+        model::fill_random_bytes(&mut iv);
     }
     let nonce = match Nonce::try_assume_unique_for_key(&iv) {
         Ok(n) => n,

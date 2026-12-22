@@ -13,7 +13,7 @@ use crate::{
 use anyhow::{Context, Result, anyhow, bail};
 use ctr::cipher::{InnerIvInit, KeyInit, StreamCipher};
 use hmac::{Hmac, Mac};
-use rand::{Rng, RngCore, SeedableRng, rngs::OsRng, rngs::SmallRng};
+use rand::{Rng, RngCore, SeedableRng, rngs::SmallRng};
 use sha1::Sha1;
 use std::{
     collections::{HashMap, HashSet, VecDeque},
@@ -899,7 +899,7 @@ struct OutState {
 impl OutState {
     fn new(payload_type: u8) -> Self {
         let mut random = [0u8; 12];
-        OsRng.fill_bytes(&mut random);
+        crate::model::fill_random_bytes(&mut random);
         let wall_ms = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()
@@ -1849,7 +1849,7 @@ impl ProtocolEngine {
             stream_debug_active,
             global_up: shared.global_up,
             global_down: shared.global_down,
-            rng: SmallRng::from_entropy(),
+            rng: SmallRng::from_os_rng(),
             setup_scratch: PacketBuffer::new(),
             stale_slots: Vec::with_capacity(256),
             started: Instant::now(),
@@ -3816,16 +3816,16 @@ fn wrap_legacy_into(
         let current_projected = plain.len().saturating_add(OVERHEAD);
         let wire_min = plain.len().saturating_add(SRTP_OVERHEAD);
         if wire_min < 100 {
-            let target: usize = rng.gen_range(100..=150);
+            let target: usize = rng.random_range(100..=150);
             let pad = target.saturating_sub(wire_min).max(1);
             (111u8, pad, false)
         } else if plain.len() <= 350 {
-            let pad = rng.gen_range(1..=2);
+            let pad = rng.random_range(1..=2);
             (111u8, pad, false)
         } else if current_projected <= 1050 {
             let headroom = 1050usize.saturating_sub(current_projected);
             let pad = if headroom > 1 {
-                rng.gen_range(1..=headroom.min(4))
+                rng.random_range(1..=headroom.min(4))
             } else {
                 1
             };
@@ -3835,11 +3835,11 @@ fn wrap_legacy_into(
             let headroom = MAX_WIRE_LIMIT.saturating_sub(current_projected);
             let pad = if headroom > 1 {
                 let jitter_limit = headroom.min(4);
-                rng.gen_range(1..=jitter_limit)
+                rng.random_range(1..=jitter_limit)
             } else {
                 1
             };
-            (96u8, pad, rng.gen_range(0..4u8) == 0)
+            (96u8, pad, rng.random_range(0..4u8) == 0)
         }
     };
     let effective_len = plain.len();
