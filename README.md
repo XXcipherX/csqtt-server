@@ -3,6 +3,7 @@
 [![Server CI](https://github.com/XXcipherX/csqtt-server/actions/workflows/server-ci.yml/badge.svg?branch=2.5.0)](https://github.com/XXcipherX/csqtt-server/actions/workflows/server-ci.yml)
 [![Docker CI](https://github.com/XXcipherX/csqtt-server/actions/workflows/docker-ci.yml/badge.svg?branch=2.5.0)](https://github.com/XXcipherX/csqtt-server/actions/workflows/docker-ci.yml)
 [![Upstream CSQTT 2.5.0 contract](https://github.com/XXcipherX/csqtt-server/actions/workflows/upstream-csqtt-contract.yml/badge.svg?branch=2.5.0)](https://github.com/XXcipherX/csqtt-server/actions/workflows/upstream-csqtt-contract.yml)
+[![iOS contract](https://github.com/XXcipherX/csqtt-server/actions/workflows/ios-contract-ci.yml/badge.svg?branch=2.5.0)](https://github.com/XXcipherX/csqtt-server/actions/workflows/ios-contract-ci.yml?query=branch%3A2.5.0)
 
 Сервер [CSQTT v2.5.0](https://github.com/amurcanov/csqtt/tree/v2.5.0) на Rust для туннелирования IP-трафика через TURN/RTP. Включает TUN dataplane и встроенную веб-панель управления.
 
@@ -102,13 +103,14 @@ docker run --detach \
 
 Для подключения используйте клиент CSQTT из тега `v2.5.0` проекта `amurcanov/csqtt`. Сервер сообщает ревизию протокола `CSQTT-WIRE-3`; форматы сообщений и пакетов описаны в [UPSTREAM.md](UPSTREAM.md).
 
-Поддержка 2.5.0 в iOS-клиенте пока не подтверждена; обсуждение ведётся в [anton48/vk-turn-proxy-ios#104](https://github.com/anton48/vk-turn-proxy-ios/issues/104).
+Для iOS совместимость протокола проверяется с пакетом [`pkg/csqtt25`](https://github.com/anton48/vk-turn-proxy-ios/tree/main/pkg/csqtt25) из текущей ветки `main` клиента. [Описание проверки](UPSTREAM.md#поддержка-ios).
 
 ## Автоматические проверки
 
 - `Server CI` — форматирование, Clippy, unit/protocol tests, release build, проверка версии и ревизии протокола, `cargo audit`;
 - `Docker CI` — сборка образов для `linux/amd64` и native `linux/arm64` без публикации;
 - `Upstream CSQTT 2.5.0 contract` — проверка контракта с клиентом из исходного коммита тега `v2.5.0`;
+- `Current iOS CSQTT contract` — проверка протокола iOS при изменениях и по понедельникам в 04:17 UTC;
 - `Workflow lint` — проверка GitHub Actions через actionlint;
 - `Dependency Review` — проверка изменений зависимостей в pull requests;
 - `Build and push Docker image` — отдельная публикация multi-platform image.
@@ -147,7 +149,7 @@ cargo build --locked --release --target "$native_target" --bin csqtt
 rust-server/   оригинальный сервер 2.5.0, Cargo.lock и сборочные скрипты
 shared/        используемые сервером DTLS и фрагментация пакетов
 scripts/       диагностика, UDP echo helper и server asset provenance
-tests/         контракт с upstream-клиентом 2.5.0
+tests/         контракты с upstream-клиентом 2.5.0 и текущим iOS-клиентом
 .github/       серверный CI, Docker workflows и actionlint
 app/src/main/assets/domains.txt   список доменов для серверной панели
 Dockerfile     сборка и запуск standalone Linux-контейнера

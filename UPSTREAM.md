@@ -68,7 +68,11 @@ cargo test --locked --target "$native_target" --bin client server_contract_
 
 ## Поддержка iOS
 
-Поддержка протокола 2.5.0 в iOS-клиенте пока не подтверждена. Обсуждение: [anton48/vk-turn-proxy-ios#104](https://github.com/anton48/vk-turn-proxy-ios/issues/104).
+[Current iOS CSQTT contract](https://github.com/XXcipherX/csqtt-server/actions/workflows/ios-contract-ci.yml?query=branch%3A2.5.0) берёт текущую ветку `main` [anton48/vk-turn-proxy-ios](https://github.com/anton48/vk-turn-proxy-ios) и добавляет [серверные тесты](tests/ios-csqtt-server-contract_test.go) в пакет `pkg/csqtt25` на GitHub runner.
+
+Тесты проверяют команды настройки и отключения, согласование числа потоков, сообщения восстановления и активности потоков, фрагментацию и сборку пакетов. Для проверки RTP используется опубликованный в `shared/wire_protocol.rs` пакет, а для проверки ссылок `csqtt://` — формат и константа из `rust-server/web_panel.rs`. Проверка охватывает Go-код протокола. Она не запускает приложение на устройстве и не устанавливает VPN-соединение.
+
+При изменении файлов протокола или самой проверки workflow запускается для push и pull requests в `2.5.0`. Для ручного запуска выберите **Run workflow → 2.5.0**. По понедельникам в 04:17 UTC workflow из `main` запрашивает отдельный запуск для `2.5.0`.
 
 ## Лицензия
 

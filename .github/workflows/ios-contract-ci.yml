@@ -1,0 +1,75 @@
+name: Current iOS CSQTT contract
+
+on:
+  push:
+    branches:
+      - "2.5.0"
+    paths:
+      - "shared/**"
+      - "rust-server/main.rs"
+      - "rust-server/model.rs"
+      - "rust-server/protocol.rs"
+      - "rust-server/web_panel.rs"
+      - "tests/ios-csqtt-server-contract_test.go"
+      - ".github/workflows/ios-contract-ci.yml"
+  pull_request:
+    branches:
+      - "2.5.0"
+    paths:
+      - "shared/**"
+      - "rust-server/main.rs"
+      - "rust-server/model.rs"
+      - "rust-server/protocol.rs"
+      - "rust-server/web_panel.rs"
+      - "tests/ios-csqtt-server-contract_test.go"
+      - ".github/workflows/ios-contract-ci.yml"
+  # The weekly run is dispatched by this workflow on the default branch.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-csqtt-contract-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GO_VERSION: 1.27.x
+
+jobs:
+  current-ios-contract:
+    name: Current iOS CSQTT 2.5.0 protocol contract
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout server contract fixture
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Checkout current iOS client
+        uses: actions/checkout@v7
+        with:
+          repository: anton48/vk-turn-proxy-ios
+          ref: main
+          path: .client-contract/ios
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+          cache-dependency-path: .client-contract/ios/go.sum
+
+      - name: Inject independent server contract fixture
+        run: cp tests/ios-csqtt-server-contract_test.go .client-contract/ios/pkg/csqtt25/server_contract_test.go
+
+      - name: Verify current iOS protocol contract
+        working-directory: .client-contract/ios
+        env:
+          CSQTT_SERVER_ROOT: ${{ github.workspace }}
+        run: |
+          go mod verify
+          go test -mod=readonly -count=1 -v -run '^TestServerCompatibility' -timeout=2m ./pkg/csqtt25
