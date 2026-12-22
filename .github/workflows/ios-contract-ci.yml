@@ -32,6 +32,19 @@ env:
   GO_VERSION: 1.27.x
 
 jobs:
+  weekly-ios-contract-250:
+    name: Dispatch weekly iOS contract for 2.5.0
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Run the contract from the 2.5.0 branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ios-contract-ci.yml --repo "$GITHUB_REPOSITORY" --ref 2.5.0
+
   current-ios-contract:
     name: Current iOS protocol contract
     runs-on: ubuntu-26.04
