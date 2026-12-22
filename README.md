@@ -117,7 +117,7 @@ docker run --detach \
 
 Проверки запускаются при push в `2.5.0`, в pull requests с целевой веткой `2.5.0` и вручную с учётом настроек каждого workflow. Все сборочные инструменты для CI устанавливаются на GitHub runners.
 
-Dependabot открывает pull requests для обновления версий зависимостей Cargo, Docker и GitHub Actions в `2.5.0`. Расписание и группы обновлений задаются в [конфигурации Dependabot в ветке main](https://github.com/XXcipherX/csqtt-server/blob/main/.github/dependabot.yml) в блоках с `target-branch: "2.5.0"`.
+Dependabot открывает pull requests для обновления версий зависимостей Cargo, Docker и GitHub Actions в `2.5.0`. Расписание и группы обновлений задаются в [конфигурации Dependabot в ветке 2.1.9](https://github.com/XXcipherX/csqtt-server/blob/2.1.9/.github/dependabot.yml) в блоках с `target-branch: "2.5.0"`.
 
 ## Ручные проверки и диагностика
 
