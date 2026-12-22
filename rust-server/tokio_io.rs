@@ -870,10 +870,10 @@ impl TokioIo {
                             return Err(io::Error::from(io::ErrorKind::WouldBlock));
                         }
                         let mut has_control = false;
-                        for i in 0..packet_count {
-                            if !self.tx_msgs[i].msg_hdr.msg_control.is_null() {
-                                self.tx_msgs[i].msg_hdr.msg_control = std::ptr::null_mut();
-                                self.tx_msgs[i].msg_hdr.msg_controllen = 0;
+                        for msg in &mut self.tx_msgs[..packet_count] {
+                            if !msg.msg_hdr.msg_control.is_null() {
+                                msg.msg_hdr.msg_control = std::ptr::null_mut();
+                                msg.msg_hdr.msg_controllen = 0;
                                 has_control = true;
                             }
                         }
@@ -1653,8 +1653,8 @@ mod tests {
         packet[22..24].copy_from_slice(&47_231u16.to_be_bytes());
         packet[24..26].copy_from_slice(&24u16.to_be_bytes());
         let mut checksum = 0u32;
-        for word in packet[..20].chunks_exact(2) {
-            checksum = checksum.saturating_add(u16::from_be_bytes([word[0], word[1]]) as u32);
+        for &word in packet[..20].as_chunks::<2>().0 {
+            checksum = checksum.saturating_add(u16::from_be_bytes(word) as u32);
         }
         while checksum >> 16 != 0 {
             checksum = (checksum & 0xffff) + (checksum >> 16);
