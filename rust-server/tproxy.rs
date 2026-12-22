@@ -531,7 +531,7 @@ impl BufferClassPool {
             return Some(buffer);
         }
         self.allocated
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |allocated| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |allocated| {
                 (allocated < self.limit).then_some(allocated + 1)
             })
             .ok()?;
@@ -545,7 +545,7 @@ impl BufferClassPool {
         }
         if self
             .retained
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |retained| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |retained| {
                 (retained < self.retained_limit).then_some(retained + 1)
             })
             .is_err()
@@ -733,7 +733,7 @@ impl OpeningBufferPool {
         let storage = BytesMut::zeroed(len);
         let capacity = storage.capacity();
         self.allocated_bytes
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |allocated| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |allocated| {
                 allocated
                     .checked_add(capacity)
                     .filter(|next| *next <= PROXY_OPENING_BUFFER_LIMIT)
@@ -1934,7 +1934,9 @@ mod linux {
             quotas: quotas.clone(),
             buffers: buffers.clone(),
         };
-        let async_fd = match AsyncFd::new(socket.clone()) {
+        // SAFETY: The retained Arc keeps the socket open for the registration's
+        // lifetime, and UdpTproxy never replaces its socket or descriptor.
+        let async_fd = match unsafe { AsyncFd::register(socket.clone()) } {
             Ok(fd) => fd,
             Err(error) => {
                 log(

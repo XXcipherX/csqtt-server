@@ -33,13 +33,13 @@ command -v cargo >/dev/null
 command -v rustup >/dev/null
 command -v zig >/dev/null
 cargo zigbuild --help >/dev/null
-rustup toolchain install 1.97.1 --profile minimal --component rustfmt --component clippy
-rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl armv7-unknown-linux-musleabihf --toolchain 1.97.1
-rustc +1.97.1 --version
+rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl armv7-unknown-linux-musleabihf --toolchain 1.100.1
+rustc +1.100.1 --version
 zig version
 WRAP="$ROOT/build/zig-wrappers"
 mkdir -p "$WRAP"
-HOST="$(rustc +1.97.1 -vV | sed -n 's/^host: //p')"
+HOST="$(rustc +1.100.1 -vV | sed -n 's/^host: //p')"
 if [[ "$HOST" == *windows* ]]; then
 cat > "$WRAP/zigcc.ps1" <<'PS1'
 $filtered = @($args | Where-Object { $_ -notlike "--target=*" })
@@ -106,15 +106,15 @@ export AR_armv7_unknown_linux_musleabihf="$AR_WRAPPER"
 export CARGO_TARGET_ARMV7_UNKNOWN_LINUX_MUSLEABIHF_LINKER="$CC_WRAPPER"
 export CSQTT_ZIG_TARGET=x86_64-linux-musl
 if [[ "$RUN_CHECKS" == 1 ]]; then
-  cargo +1.97.1 fmt --all -- --check
-  cargo +1.97.1 zigbuild --all-targets --target x86_64-unknown-linux-musl "${FEATURE_ARGS[@]}"
-  CARGO_TARGET_DIR="$ROOT/build/linux-musl-check" cargo +1.97.1 clippy --release --target x86_64-unknown-linux-musl "${FEATURE_ARGS[@]}" --all-targets -- -D warnings
+  cargo +1.100.1 fmt --all -- --check
+  cargo +1.100.1 zigbuild --all-targets --target x86_64-unknown-linux-musl "${FEATURE_ARGS[@]}"
+  CARGO_TARGET_DIR="$ROOT/build/linux-musl-check" cargo +1.100.1 clippy --release --target x86_64-unknown-linux-musl "${FEATURE_ARGS[@]}" --all-targets -- -D warnings
   if [[ "$HOST" == *linux* ]]; then
     echo "Running Linux musl tests..."
-    CARGO_TARGET_DIR="$ROOT/build/linux-musl-tests" cargo +1.97.1 test --target x86_64-unknown-linux-musl "${FEATURE_ARGS[@]}" --all-targets
+    CARGO_TARGET_DIR="$ROOT/build/linux-musl-tests" cargo +1.100.1 test --target x86_64-unknown-linux-musl "${FEATURE_ARGS[@]}" --all-targets
   else
     echo "Compiling Linux musl test binaries (they cannot run on this non-Linux host)..."
-    CARGO_TARGET_DIR="$ROOT/build/linux-musl-tests" cargo +1.97.1 zigbuild --target x86_64-unknown-linux-musl "${FEATURE_ARGS[@]}" --tests
+    CARGO_TARGET_DIR="$ROOT/build/linux-musl-tests" cargo +1.100.1 zigbuild --target x86_64-unknown-linux-musl "${FEATURE_ARGS[@]}" --tests
   fi
 fi
 build_variant() {
@@ -123,7 +123,7 @@ build_variant() {
     ZIG_GLOBAL_CACHE_DIR="$ROOT/build/zig-cache/$asset/global" \
     ZIG_LOCAL_CACHE_DIR="$ROOT/build/zig-cache/$asset/local" \
     CARGO_TARGET_DIR="$ROOT/build/linux-musl" \
-    cargo +1.97.1 zigbuild --release --target "$target" "${FEATURE_ARGS[@]}"
+    cargo +1.100.1 zigbuild --release --target "$target" "${FEATURE_ARGS[@]}"
   mkdir -p "$ROOT/dist" "$ROOT/../app/src/main/assets"
   cp "$ROOT/build/linux-musl/$target/release/csqtt" "$ROOT/dist/$asset"
   cp "$ROOT/build/linux-musl/$target/release/csqtt" "$ROOT/../app/src/main/assets/$asset"

@@ -1304,9 +1304,9 @@ impl StreamInventory {
     }
 
     fn fill_missing(&self, out: &mut Vec<u16>) {
-        let desired = usize::from(self.desired_count).min(MAX_STREAM_WORKERS);
-        for worker in 1..=desired {
-            if !self.present[worker] {
+        let desired = usize::from(self.desired_count);
+        for (worker, &present) in self.present.iter().enumerate().skip(1).take(desired) {
+            if !present {
                 out.push(worker as u16);
             }
         }
@@ -1900,7 +1900,7 @@ impl ProtocolEngine {
     }
 
     fn session_removed(&self) {
-        let _ = ACTIVE_SESSIONS_GAUGE.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+        let _ = ACTIVE_SESSIONS_GAUGE.try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
             value.checked_sub(1)
         });
         self.publish_session_gauges();
