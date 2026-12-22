@@ -46,7 +46,7 @@ TUNCONF:10.66.67.2:1.1.1.1:46000:stream-v1
 
 Workflow `Upstream CSQTT 2.5.0 contract` использует коммит `fd936ef087c34cc46f26111dc2361f43b8b03c07`. Sparse checkout ограничен `rust-client/` и `shared/`; сборка выполняется под Linux GNU target.
 
-Для ручного запуска из корня репозитория в Linux-среде с Rust 1.97.1:
+Для ручного запуска из корня репозитория в Linux-среде с Rust 1.100.1:
 
 ```bash
 git clone --depth 1 --filter=blob:none --sparse --branch v2.5.0 \

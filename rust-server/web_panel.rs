@@ -964,7 +964,10 @@ async fn refresh_credentials_report(state: &WebState) -> Result<(), String> {
     }
 }
 
-async fn wait_for_persistence(state: &WebState, revision: u64) -> Result<(), Response> {
+async fn wait_for_persistence(
+    state: &WebState,
+    revision: u64,
+) -> Result<(), (StatusCode, &'static str)> {
     match tokio::time::timeout(
         Duration::from_secs(15),
         state.app.db_persistence.wait(revision),
@@ -977,14 +980,12 @@ async fn wait_for_persistence(state: &WebState, revision: u64) -> Result<(), Res
             Err((
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "failed to persist change",
-            )
-                .into_response())
+            ))
         }
         Err(_) => Err((
             StatusCode::GATEWAY_TIMEOUT,
             "database persistence is taking too long; refresh before retrying",
-        )
-            .into_response()),
+        )),
     }
 }
 
@@ -1873,7 +1874,7 @@ async fn clients_create(
         (password, expires, revision, link, sub_uuid)
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     let reload_error = refresh_credentials_report(&state).await.err();
 
@@ -1980,7 +1981,7 @@ async fn client_update(
         }
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     if let Err(message) = refresh_credentials_report(&state).await {
         let warning = format!("saved but reload failed: {message}");
@@ -1999,7 +2000,7 @@ async fn client_toggle(State(state): State<WebState>, Path(password): Path<Strin
         state.app.db_persistence.submit(db.clone())
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
 
     crate::protocol::drop_password_sessions(&state.app, &password);
@@ -2027,7 +2028,7 @@ async fn client_delete(State(state): State<WebState>, Path(password): Path<Strin
         state.app.db_persistence.submit(db.clone())
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
 
     crate::protocol::drop_password_sessions(&state.app, &password);
@@ -2171,7 +2172,7 @@ async fn client_reset_traffic(
     };
 
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     Json(serde_json::json!({ "ok": true })).into_response()
 }
@@ -2207,7 +2208,7 @@ async fn client_extend(
     };
 
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     let _ = refresh_credentials_report(&state).await;
     Json(serde_json::json!({ "ok": true, "expires": expires })).into_response()
@@ -2327,7 +2328,7 @@ async fn api_links_batch_vk(
         state.app.db_persistence.submit(db.clone())
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     let _ = refresh_credentials_report(&state).await;
     Json(serde_json::json!({
@@ -2381,7 +2382,7 @@ async fn api_client_vk_update(
         }
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     let _ = refresh_credentials_report(&state).await;
     Json(serde_json::json!({ "ok": true })).into_response()
@@ -2432,7 +2433,7 @@ async fn api_settings_dns(
         (state.app.db_persistence.submit(db.clone()), applied_dns)
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     if let Some(new_dns) = applied_dns {
         *state.app.dns.write().await = new_dns;
@@ -2463,7 +2464,7 @@ async fn api_settings_restart_interval(
         state.app.db_persistence.submit(db.clone())
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     state
         .app
@@ -2503,7 +2504,7 @@ async fn api_settings_master_password(
         (state.app.db_persistence.submit(db.clone()), retired)
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     if let Some(p) = retired_password
         && !p.is_empty()
@@ -2714,7 +2715,7 @@ async fn api_import_post(
     };
 
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     if let Some(dns) = applied_dns {
         *state.app.dns.write().await = dns;
@@ -2807,7 +2808,7 @@ async fn groups_create(
         state.app.db_persistence.submit(db.clone())
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     Json(group).into_response()
 }
@@ -2841,7 +2842,7 @@ async fn groups_update(
         state.app.db_persistence.submit(db.clone())
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     let _ = crate::protocol::broadcast_tunnel_configuration(&state.app).await;
     StatusCode::OK.into_response()
@@ -2869,7 +2870,7 @@ async fn groups_delete(State(state): State<WebState>, Path(id): Path<String>) ->
         (rev, deleted)
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     for pwd in &deleted_passwords {
         crate::protocol::drop_password_sessions(&state.app, pwd);
@@ -3316,7 +3317,7 @@ async fn client_sub_link_regenerate(
         }
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     (
         StatusCode::OK,
@@ -3343,7 +3344,7 @@ async fn group_sub_link_regenerate(
         (rev, new_sub)
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     (
         StatusCode::OK,
@@ -4265,7 +4266,7 @@ async fn routing_rules_create(
         state.app.db_persistence.submit(db.clone())
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     Json(rule).into_response()
 }
@@ -4349,7 +4350,7 @@ async fn routing_rules_update(
         state.app.db_persistence.submit(db.clone())
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     StatusCode::OK.into_response()
 }
@@ -4376,7 +4377,7 @@ async fn routing_rules_delete(State(state): State<WebState>, Path(id): Path<Stri
         state.app.db_persistence.submit(db.clone())
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     StatusCode::OK.into_response()
 }
@@ -5034,7 +5035,7 @@ async fn logs_toggle(
         state.app.db_persistence.submit(db.clone())
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     state
         .app
@@ -5135,7 +5136,7 @@ async fn local_proxy_create(
         state.app.db_persistence.submit(db.clone())
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     log_event(
         &state.app,
@@ -5185,7 +5186,7 @@ async fn local_proxy_update(
         (was_active, state.app.db_persistence.submit(db.clone()))
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     if was_active {
         state.app.proxy_trigger.notify_one();
@@ -5210,7 +5211,7 @@ async fn local_proxy_delete(State(state): State<WebState>, Path(id): Path<String
         (was_active, state.app.db_persistence.submit(db.clone()))
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     if was_active {
         state.app.proxy_trigger.notify_one();
@@ -5257,7 +5258,7 @@ async fn local_proxy_activate(State(state): State<WebState>, Path(id): Path<Stri
         state.app.db_persistence.submit(db.clone())
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     log_event(
         &state.app,
@@ -5279,7 +5280,7 @@ async fn local_proxy_deactivate(State(state): State<WebState>) -> Response {
         state.app.db_persistence.submit(db.clone())
     };
     if let Err(response) = wait_for_persistence(&state, revision).await {
-        return response;
+        return response.into_response();
     }
     log_event(
         &state.app,

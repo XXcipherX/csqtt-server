@@ -115,9 +115,11 @@ docker run --detach \
 
 Проверки запускаются при push в `2.5.0`, в pull requests с целевой веткой `2.5.0` и вручную с учётом настроек каждого workflow. Все сборочные инструменты для CI устанавливаются на GitHub runners.
 
+Dependabot открывает pull requests для обновления версий зависимостей Cargo, Docker и GitHub Actions в `2.5.0`. Расписание и группы обновлений задаются в [конфигурации Dependabot в ветке main](https://github.com/XXcipherX/csqtt-server/blob/main/.github/dependabot.yml) в блоках с `target-branch: "2.5.0"`.
+
 ## Ручные проверки и диагностика
 
-Unit- и протокольные тесты входят в оригинальные Rust-модули. В отдельной Linux-среде с готовым Rust 1.97.1 можно запустить:
+Unit- и протокольные тесты входят в оригинальные Rust-модули. В отдельной Linux-среде с готовым Rust 1.100.1 можно запустить:
 
 ```bash
 cd rust-server
