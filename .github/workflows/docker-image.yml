@@ -9,7 +9,7 @@ on:
       tag:
         description: Docker image tag
         required: true
-        default: latest
+        default: "2.1.9"
       also_latest:
         description: Also push the latest tag when tag is not latest
         type: boolean
