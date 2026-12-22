@@ -3,7 +3,7 @@ name: Docker CI
 on:
   push:
     branches:
-      - main
+      - "2.1.9"
     paths:
       - "Dockerfile"
       - ".dockerignore"

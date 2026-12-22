@@ -3,7 +3,7 @@ name: Workflow lint
 on:
   push:
     branches:
-      - main
+      - "2.1.9"
     paths:
       - ".github/actionlint.yaml"
       - ".github/dependabot.yml"

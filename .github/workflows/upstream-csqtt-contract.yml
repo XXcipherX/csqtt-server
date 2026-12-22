@@ -3,7 +3,7 @@ name: Upstream CSQTT contract
 on:
   push:
     branches:
-      - main
+      - "2.1.9"
     paths:
       - "shared/**"
       - "rust-server/model.rs"
