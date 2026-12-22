@@ -1,7 +1,7 @@
 use anyhow::{Context, Result, bail};
 use base64::Engine;
 use hkdf::Hkdf;
-use rand::{TryRngCore, rngs::OsRng};
+use rand::{TryRng, rngs::SysRng};
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -589,7 +589,7 @@ pub fn refresh_cached_now() -> u64 {
 }
 
 pub(crate) fn fill_random_bytes(bytes: &mut [u8]) {
-    OsRng
+    SysRng
         .try_fill_bytes(bytes)
         .expect("system random source unavailable");
 }

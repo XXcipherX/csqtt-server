@@ -13,7 +13,7 @@ use crate::{
 use anyhow::{Context, Result, anyhow, bail};
 use ctr::cipher::{InnerIvInit, KeyInit, StreamCipher};
 use hmac::{Hmac, Mac};
-use rand::{Rng, RngCore, SeedableRng, rngs::SmallRng};
+use rand::{Rng, RngExt, SeedableRng, rngs::SmallRng, rngs::SysRng};
 use sha1::Sha1;
 use std::{
     collections::{HashMap, HashSet, VecDeque},
@@ -1849,7 +1849,7 @@ impl ProtocolEngine {
             stream_debug_active,
             global_up: shared.global_up,
             global_down: shared.global_down,
-            rng: SmallRng::from_os_rng(),
+            rng: SmallRng::try_from_rng(&mut SysRng).expect("system random source unavailable"),
             setup_scratch: PacketBuffer::new(),
             stale_slots: Vec::with_capacity(256),
             started: Instant::now(),
